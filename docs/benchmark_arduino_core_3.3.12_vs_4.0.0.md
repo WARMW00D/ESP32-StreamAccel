@@ -23,6 +23,10 @@ Hardware comparison, 2026-12-30. All runs use **ESP32-Performance-Lab v0.4.8 and
 
 16 KiB blocks, internal RAM, input MiB/s. Each cell: **3.3.12 → 4.0.0**. S31 has only the 4.0.0 baseline.
 
+![FAST encoding throughput change by CPU and method](charts/fast_core_change.svg)
+
+![FAST Delta and Mixed throughput by Arduino-ESP32 package](charts/fast_delta_mixed.svg)
+
 | MCU | Same | Delta | RLE8 | RLE16 | Random | Mixed |
 |---|---:|---:|---:|---:|---:|---:|
 | ESP32 | 113.225 → 113.020 | 13.066 → 13.064 | 25.832 → 25.832 | 32.358 → 32.367 | 192.901 → 193.199 | 11.468 → 10.751 |
@@ -39,6 +43,8 @@ All paired encoder measurements report identical packet sizes and packet compari
 
 8,192 pixels, exact half-blend, MPix/s. **3.3.12 → 4.0.0.**
 
+![Scalar and dual-core RGB565 throughput comparison](charts/rgb565_scalar_dual.svg)
+
 | MCU | Default same | Default dense | Dual same | Dual dense |
 |---|---:|---:|---:|---:|
 | ESP32 | 7.965 → 7.708 | 6.638 → 6.638 | 15.157 → 14.641 | 12.748 → 12.669 |
@@ -52,6 +58,8 @@ All paired encoder measurements report identical packet sizes and packet compari
 ### Experimental packed SWAR
 
 Internal RAM, 8,192 pixels, MPix/s, **3.3.12 → 4.0.0**.
+
+![Experimental packed RGB565 throughput for same and dense data](charts/rgb565_packed.svg)
 
 | MCU | Same | Sparse | Dense |
 |---|---:|---:|---:|
@@ -68,6 +76,8 @@ P4 same packed throughput improves 5.84x and C5 5.23x versus the earlier package
 ## RGB565, PSRAM / Внешняя RAM
 
 8,192 pixels, MPix/s, **3.3.12 → 4.0.0**.
+
+![RGB565 scalar and dual-core PSRAM throughput comparison](charts/rgb565_psram.svg)
 
 | MCU | Default same | Default dense | Dual same | Dual dense |
 |---|---:|---:|---:|---:|
