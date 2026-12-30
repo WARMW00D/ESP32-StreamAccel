@@ -1,6 +1,8 @@
 # StreamAccel 0.2.1 / Performance-Lab v0.4.8 - completed board comparison
 
-2026-12-22: original six configurations. 2026-12-30: ESP32-S31 added; all seven configurations pass the planned full matrix. P4 32 MiB PSRAM detected in final run.
+2026-12-22: original six configurations, Arduino-ESP32 board package **3.3.12**. 2026-12-30: ESP32-S31 added using **4.0.0**. P4 32 MiB PSRAM detected in final run. This page preserves the original measurements; it is not the complete 4.0.0 comparison.
+
+**[Arduino-ESP32 3.3.12 vs 4.0.0: full comparison](benchmark_arduino_core_3.3.12_vs_4.0.0.md)** — retests of all six original boards, plus the same S31 baseline; **2911/2911 rows** across both packages, no failures or skips. StreamAccel 0.2.1 and Performance-Lab v0.4.8 were used throughout.
 
 | Chip | CPU MHz | Cores | PSRAM detected MiB | Rows OK | Planned rows |
 |---|---:|---:|---:|---:|---:|
@@ -53,7 +55,7 @@ P4 SRAM and PSRAM results almost coincide in current workloads; not proof of equ
 
 ## ESP32-S31 extended results (320 MHz, two cores, 16 MiB PSRAM)
 
-The supplied v0.4.8 log identifies the chip as `UNKNOWN`; S31 is the tester-reported board model. Arduino core/SDK version was not included in the log. All 271 rows passed, including 2,596 reported selftest checks. Packet comparisons against 0.1.0 report zero differences, and built-in encoder scratch remains zero.
+The supplied v0.4.8 log identifies the chip as `UNKNOWN`; S31 is the tester-reported board model. Arduino core/SDK version was not included in the log; board package 4.0.0 is assigned from the tester-reported session context. All 271 rows passed, including 2,596 reported selftest checks. Packet comparisons against 0.1.0 report zero differences, and built-in encoder scratch remains zero.
 
 ### Encoding at 16 KiB (MiB/s, internal RAM)
 
@@ -84,7 +86,7 @@ Packed is especially promising for unchanged/sparse destination data; dual is be
 ## Next work
 
 - Freeze v048 as the completed reference; develop future changes in a new revision.
-- Current scalar default is the safe baseline; packed is slower on the original six configurations, but S31 same/sparse cases are faster. Investigate target-specific dispatch, sampling overhead and actual SIMD separately.
+- Current scalar default is the safe baseline. Packed was slower on the original six 3.3.12 configurations, but 4.0.0 substantially improves packed throughput on C5 and P4, with promising S31 results as well. Investigate target-specific dispatch, sampling overhead and actual SIMD separately.
 - Dual worker gives strong scaling in sufficiently large internal-memory blocks. Select thresholds and opt-in behavior with measured overhead; do not assume speedup for small workloads or PSRAM.
 - Existing staging loses to direct processing on all measured ESP32/S3/P4/S31 configurations. Test cache-friendly consecutive chunks and mixed memory placement rather than enabling current staging by default.
 - Investigate S31 FAST delta regression, small C6 dense blend regression and S3 16 KiB PSRAM FAST same/random regressions using repeated alternating timings and controlled alignment. Smallest RLE speed/memory tradeoff remains.
