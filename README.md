@@ -94,7 +94,9 @@ Use separate non-overlapping buffers, respect their capacity and check all retur
 
 ## Tested hardware and benchmarks
 
-Version 0.2.1 was exercised on seven configurations using ESP32-Performance-Lab v0.4.8: **1,591/1,591 benchmark and selftest result rows passed, zero failures/skips**. Each run reported 2,596 selftest checks. The extra P4 run without detected PSRAM is excluded from that total.
+Version 0.2.1 was exercised with ESP32-Performance-Lab v0.4.8 using two Arduino-ESP32 board support packages: **3.3.12: 1,320/1,320 rows across six configurations; 4.0.0: 1,591/1,591 across seven configurations**. Combined: **2,911/2,911 result rows passed, zero failures/skips**. Each run reported 2,596 selftest checks. The extra P4 run without detected PSRAM is excluded. Board-package versions are tester-reported context; the sketch does not print them.
+
+**[Arduino-ESP32 3.3.12 vs 4.0.0 comparison](docs/benchmark_arduino_core_3.3.12_vs_4.0.0.md)** — version-specific codec, RGB565, PSRAM and firmware-size results. The historical tables below retain the 3.3.12 baseline, except S31, measured only on 4.0.0.
 
 FAST encoding, internal RAM, 16 KiB blocks, input MiB/s:
 
@@ -128,10 +130,10 @@ See [benchmark comparison](docs/benchmark_v048.md) for additional results and li
 ## Limitations and roadmap
 
 - Experimental API; measure performance in your own firmware and keep a fallback.
-- Packed SWAR is slower on earlier tested configurations but faster on S31 for same/sparse workloads; current staging remains slower. Keep both opt-in and measure on the actual workload.
-- S31 FAST delta is slower than 0.1.0; investigate separately. Minor dense blend regression on C6; selected FAST PSRAM cases on S3 and Smallest RLE cases need more investigation.
+- Packed SWAR was slower than scalar on all six 3.3.12 configurations. On 4.0.0, same-block packed throughput improves 5.84x on P4 and 5.23x on C5 relative to 3.3.12; S31 is also promising. Dual can be faster for dense changes. Current staging remains slower. Keep both paths opt-in and measure the actual workload.
+- On 4.0.0, FAST delta on C5, P4 and S31 is slower than the embedded StreamAccel 0.1.0 reference; investigate separately. Minor dense blend regression on C6; selected FAST PSRAM cases on S3 and Smallest RLE cases need more investigation.
 - Target-specific SIMD, parallel independent-block encoding, adaptive scheduling, cold/full-frame PSRAM and real LCD pipeline tests are future work, not implemented features.
-- Other ESP32 variants and external toolchains have not been hardware-validated in the 0.2.1 matrix.
+- Other ESP32 variants and toolchains outside the listed board packages have not been hardware-validated in the 0.2.1 matrix.
 
 ## Source layout
 
