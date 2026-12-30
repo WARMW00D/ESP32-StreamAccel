@@ -83,6 +83,14 @@ Fast delta loses about 22% throughput relative to 0.1.0 despite eliminating scra
 
 Packed is especially promising for unchanged/sparse destination data; dual is best for dense blocks. On internal-memory 8192-pixel sparse blocks dual slightly exceeds packed, so automatic selection would need a workload-size and density policy; no such dispatch is implemented. Repeated working sets and cache effects limit interpretation. For example, 640x32 unchanged tiles scan at 36.460 logical MPix/s in SRAM versus 23.217 direct and 15.378 staged in PSRAM.
 
+## Arduino-ESP32 version comparison charts
+
+The charts below compare the two board-package versions; the historical tables above retain their original scope. See the [complete comparison with all five charts](benchmark_arduino_core_3.3.12_vs_4.0.0.md).
+
+![FAST throughput change by board package](charts/fast_core_change.svg)
+
+![Experimental packed RGB565 throughput](charts/rgb565_packed.svg)
+
 ## Next work
 
 - Freeze v048 as the completed reference; develop future changes in a new revision.
