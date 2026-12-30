@@ -94,7 +94,7 @@ Use separate non-overlapping buffers, respect their capacity and check all retur
 
 ## Tested hardware and benchmarks
 
-Version 0.2.1 was exercised on six configurations using ESP32-Performance-Lab v0.4.8: **1,320/1,320 benchmark and selftest result rows passed, zero failures/skips**. Each run reported 2,596 selftest checks. The extra P4 run without detected PSRAM is excluded from that total.
+Version 0.2.1 was exercised on seven configurations using ESP32-Performance-Lab v0.4.8: **1,591/1,591 benchmark and selftest result rows passed, zero failures/skips**. Each run reported 2,596 selftest checks. The extra P4 run without detected PSRAM is excluded from that total.
 
 FAST encoding, internal RAM, 16 KiB blocks, input MiB/s:
 
@@ -106,6 +106,7 @@ FAST encoding, internal RAM, 16 KiB blocks, input MiB/s:
 | ESP32-C5 | 240 | none | 40.258 | 18.222 | 170.300 |
 | ESP32-C6 | 160 | none | 27.821 | 8.934 | 138.735 |
 | ESP32-P4 | 400 | 32 MiB | 72.464 | 32.350 | 303.398 |
+| ESP32-S31 | 320 | 16 MiB | 32.843 | 16.183 | 83.949 |
 
 RGB565 dense blend, 8,192 pixels, internal RAM, MPix/s:
 
@@ -116,16 +117,19 @@ RGB565 dense blend, 8,192 pixels, internal RAM, MPix/s:
 | ESP32-C5 | 9.547 | — |
 | ESP32-C6 | 5.123 | — |
 | ESP32-P4 | 15.897 | 30.555 |
+| ESP32-S31 | 9.372 | 18.379 |
 
-FAST mixed encoding improved approximately 3.2–4.0x in internal RAM vs 0.1.0, with identical packet sizes and decoded CRC for the tested datasets. Built-in scratch requirement dropped from n to zero bytes; packet and other application buffers remain necessary.
+**ESP32-S31:** all 271 result rows passed. At 8,192 pixels, packed SWAR reaches 25.243 MPix/s (same) and 22.709 MPix/s (sparse), versus 7.168 MPix/s (dense). The dual worker reaches 18.379 MPix/s (dense). The old sketch reports the chip as `UNKNOWN`; the board was identified by the tester as S31. Packed remains opt-in.
+
+FAST mixed encoding improved approximately 3.0–4.0x in internal RAM vs 0.1.0, with identical packet sizes and decoded CRC for the tested datasets. Built-in scratch requirement dropped from n to zero bytes; packet and other application buffers remain necessary.
 
 See [benchmark comparison](docs/benchmark_v048.md) for additional results and limitations. These are synthetic repeated-block microbenchmarks, not end-to-end display FPS or cold memory bandwidth. Dirty-tile dense rates are logical early-exit throughput, not actual bytes read.
 
 ## Limitations and roadmap
 
 - Experimental API; measure performance in your own firmware and keep a fallback.
-- Packed SWAR and current staging implementations were slower than direct scalar paths on tested configurations. Keep them opt-in.
-- Minor dense blend regression on C6; selected FAST PSRAM cases on S3 and Smallest RLE cases need more investigation.
+- Packed SWAR is slower on earlier tested configurations but faster on S31 for same/sparse workloads; current staging remains slower. Keep both opt-in and measure on the actual workload.
+- S31 FAST delta is slower than 0.1.0; investigate separately. Minor dense blend regression on C6; selected FAST PSRAM cases on S3 and Smallest RLE cases need more investigation.
 - Target-specific SIMD, parallel independent-block encoding, adaptive scheduling, cold/full-frame PSRAM and real LCD pipeline tests are future work, not implemented features.
 - Other ESP32 variants and external toolchains have not been hardware-validated in the 0.2.1 matrix.
 
