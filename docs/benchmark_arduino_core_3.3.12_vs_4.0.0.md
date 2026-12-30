@@ -4,6 +4,8 @@ Hardware comparison, 2026-12-30. All runs use **ESP32-Performance-Lab v0.4.8 and
 
 [Original measurements and S31 details](benchmark_v048.md).
 
+**[New 3.3.13 retest: C5 and P4, with three-version comparison and chart](benchmark_arduino_core_3.3.13.md)** — 389 additional result rows, all passed.
+
 ## Hardware validation / Аппаратная проверка
 
 | MCU | MHz | Cores | PSRAM (MiB) | 3.3.12 rows OK | 4.0.0 rows OK |
