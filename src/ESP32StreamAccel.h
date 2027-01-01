@@ -4,4 +4,5 @@
 #include "StreamAccelGraphics.h"
 #include "StreamAccelMemory.h"
 #include "StreamAccelParallel.h"
-namespace streamaccel { constexpr const char* version = "0.2.1"; }
+#include "StreamAccelCRC.h"
+namespace streamaccel { constexpr const char* version = "0.2.3"; }

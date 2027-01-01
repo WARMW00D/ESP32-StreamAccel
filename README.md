@@ -1,10 +1,47 @@
 # ESP32-StreamAccel
 
-[Русская документация](README_RU.md) · [Apache-2.0](LICENSE) · **v0.2.1 (experimental)**
+[Русская документация](README_RU.md) · [Apache-2.0](LICENSE) · **v0.2.3 (experimental)**
 
 A lightweight C++11 library for bounded-memory lossless block compression, RGB565 compositing and dirty-region planning on ESP32 microcontrollers. Intended for displays, HUDs, custom data transports and streaming raster pipelines.
 
 A collaborative development project by **WARMW00D and ChatGPT (OpenAI)**, originating in ESP32-Performance-Lab.
+
+## API reference and Arduino examples
+
+See the [complete API reference](docs/API.md) ([Русский](docs/API_RU.md)) for signatures, parameters, buffer sizes and expected outputs. Open **File → Examples → ESP32-StreamAccel** in Arduino IDE.
+
+| Example | Purpose |
+|---|---|
+| [CodecRoundTrip](examples/CodecRoundTrip/CodecRoundTrip.ino) | Basic encode/decode |
+| [CodecPolicies](examples/CodecPolicies/CodecPolicies.ino) | Raw, Fast, Smallest and SAME |
+| [RGB565Blend](examples/RGB565Blend/RGB565Blend.ino) | Exact blend and changed span |
+| [DirtyRectangles](examples/DirtyRectangles/DirtyRectangles.ino) | Tile map and display rectangles |
+| [ParallelBlend](examples/ParallelBlend/ParallelBlend.ino) | Dual-core worker with scalar fallback |
+| [StagedMemory](examples/StagedMemory/StagedMemory.ino) | Explicit PSRAM staging |
+| [CrcAndFill](examples/CrcAndFill/CrcAndFill.ino) | Incremental CRC32 and RGB565 fill, short timing checks |
+
+See the [changelog](CHANGELOG.md). Version 0.2.3 adds standalone CRC32 and RGB565 fill helpers. Existing algorithms and packet format are unchanged. Host regression checks passed. Revision 2 of CrcAndFill passed all 34 received timing rows across seven hardware configurations (three complete logs, four partial logs).
+
+```cpp
+uint32_t crc = streamaccel::crc32_ieee(data, bytes); // finalized CRC, start at 0
+streamaccel::fill565(pixels, 0xf800, pixel_count);  // native-order red
+```
+
+CRC32 has a const built-in 4 KiB table and an optional caller-owned SRAM copy prepared by `crc32_prepare`. It is an independent integrity helper, not an automatic packet checksum. The fill has no extra allocation and does not replace LVGL rendering. See the M/T research in the [roadmap](docs/roadmap_next_RU.md); measured microkernel rates are not guaranteed API rates.
+
+### CRC32 and RGB565 fill — measured on hardware
+
+| Target | CRC32 built-in, MiB/s | RGB565 fill, Mpixel/s |
+|---|---:|---:|
+| ESP32 | 32.484 | 237.342 |
+| ESP32-P4 | 66.089 | 198.820 |
+| ESP32-S3 N16R8 | 43.356 | 237.665 |
+| ESP32-S3 N4R2 | 43.356 | 237.665 |
+| ESP32-C5 | 33.714 | 119.183 |
+| ESP32-C6 | 20.863 | 79.317 |
+| ESP32-S31 | 36.777 | 105.895 |
+
+All values use offset 2, repeated 16 KiB blocks. No SIMD/DMA; not display FPS or cold memory bandwidth. C5, C6, S31 and S3 N4R2 logs were partial. See [research roadmap](docs/roadmap_next_RU.md) and [hardware copy research](docs/benchmark_v049_hardware_copy.md).
 
 ## Why use it?
 
@@ -127,6 +164,8 @@ FAST mixed encoding improved approximately 3.0–4.0x in internal RAM vs 0.1.0, 
 
 See [benchmark comparison](docs/benchmark_v048.md) for additional results and limitations. These are synthetic repeated-block microbenchmarks, not end-to-end display FPS or cold memory bandwidth. Dirty-tile dense rates are logical early-exit throughput, not actual bytes read.
 
+[Arduino-ESP32 3.3.13 retest](docs/benchmark_arduino_core_3.3.13.md).
+
 ## Limitations and roadmap
 
 - Experimental API; measure performance in your own firmware and keep a fallback.
@@ -143,6 +182,8 @@ See [benchmark comparison](docs/benchmark_v048.md) for additional results and li
 | StreamAccelCodec | Encoding, decoding and optional LZ4 callbacks |
 | StreamAccelRegions | Dirty tiles and exact rectangle coalescing |
 | StreamAccelGraphics | RGB565 blend, scalar and experimental packed path |
+| StreamAccelFill | Portable packed RGB565 fill |
+| StreamAccelCRC | Incremental IEEE CRC32, slicing-by-4 |
 | StreamAccelMemory | Explicit staging |
 | StreamAccelParallel | Independent partitions and executor contract |
 | StreamAccelEsp32 | Optional FreeRTOS pair-worker |
@@ -153,4 +194,6 @@ See [benchmark comparison](docs/benchmark_v048.md) for additional results and li
 - **ChatGPT (OpenAI)** — AI co-development: algorithm design, C++ implementation, optimization, test development, benchmark analysis and documentation.
 
 The source is licensed under Apache License 2.0. See [LICENSE](LICENSE).
+
+
 

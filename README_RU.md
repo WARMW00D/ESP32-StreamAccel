@@ -1,10 +1,47 @@
 # ESP32-StreamAccel
 
-[English documentation](README.md) · [Apache-2.0](LICENSE) · **v0.2.1 (экспериментальная версия)**
+[English documentation](README.md) · [Apache-2.0](LICENSE) · **v0.2.3 (экспериментальная версия)**
 
 Лёгкая библиотека на C++11 для адаптивного сжатия блоков без потерь, обработки RGB565 и вычисления изменённых областей изображения на микроконтроллерах ESP32. Предназначена для дисплеев, автомобильных HUD, собственных протоколов передачи данных и потоковой обработки растра.
 
 Совместная разработка **WARMW00D и ChatGPT (OpenAI)** в рамках ESP32-Performance-Lab.
+
+## Справочник API и примеры Arduino
+
+[Полный справочник API](docs/API_RU.md) ([English](docs/API.md)): сигнатуры, параметры, размеры буферов и ожидаемые результаты. В Arduino IDE откройте **File → Examples → ESP32-StreamAccel**.
+
+| Пример | Назначение |
+|---|---|
+| [CodecRoundTrip](examples/CodecRoundTrip/CodecRoundTrip.ino) | Базовое сжатие и восстановление |
+| [CodecPolicies](examples/CodecPolicies/CodecPolicies.ino) | Raw, Fast, Smallest и SAME |
+| [RGB565Blend](examples/RGB565Blend/RGB565Blend.ino) | Смешивание и границы изменений |
+| [DirtyRectangles](examples/DirtyRectangles/DirtyRectangles.ino) | Карта тайлов и прямоугольники дисплея |
+| [ParallelBlend](examples/ParallelBlend/ParallelBlend.ino) | Два ядра с последовательным fallback |
+| [StagedMemory](examples/StagedMemory/StagedMemory.ino) | Обработка PSRAM через SRAM |
+| [CrcAndFill](examples/CrcAndFill/CrcAndFill.ino) | Потоковый CRC32, заполнение RGB565, короткое измерение скорости |
+
+[История изменений](CHANGELOG.md). В 0.2.3 добавлены самостоятельные функции CRC32 и заполнения RGB565. Существующие алгоритмы и формат пакетов не изменены. Host-регрессия пройдена. CrcAndFill revision 2: все 34 полученные строки измерений на семи конфигурациях OK (три полных и четыре частичных лога).
+
+```cpp
+uint32_t crc = streamaccel::crc32_ieee(data, bytes); // начальный CRC 0
+streamaccel::fill565(pixels, 0xf800, pixel_count);  // красный RGB565
+```
+
+CRC32 использует встроенную константную таблицу 4 КиБ или опциональную копию в SRAM, предоставленную вызывающим кодом (`crc32_prepare`). Это отдельная проверка целостности, не автоматическая контрольная сумма пакета. Заполнение не требует дополнительной памяти и не заменяет LVGL. Результаты микротестов M/T в [плане исследований](docs/roadmap_next_RU.md) не являются гарантированной скоростью новых API.
+
+### CRC32 и RGB565 fill — измерения на платах
+
+| Чип | CRC32 встроенная таблица, МиБ/с | RGB565 fill, Мпикс/с |
+|---|---:|---:|
+| ESP32 | 32.484 | 237.342 |
+| ESP32-P4 | 66.089 | 198.820 |
+| ESP32-S3 N16R8 | 43.356 | 237.665 |
+| ESP32-S3 N4R2 | 43.356 | 237.665 |
+| ESP32-C5 | 33.714 | 119.183 |
+| ESP32-C6 | 20.863 | 79.317 |
+| ESP32-S31 | 36.777 | 105.895 |
+
+Все значения при смещении 2, повторные блоки по 16 КиБ. Без SIMD/DMA; не FPS дисплея и не холодная пропускная способность памяти. Логи C5, C6, S31 и S3 N4R2 частичные. См. [план развития](docs/roadmap_next_RU.md) и [исследования аппаратного копирования](docs/benchmark_v049_hardware_copy.md).
 
 ## Возможности
 
@@ -127,6 +164,8 @@ RGB565 Dense, 8192 пикселя, внутренняя RAM, млн пиксел
 
 Подробнее: [сводная таблица бенчмарков](docs/benchmark_v048.md). Это синтетические повторные операции с блоками, не измерение FPS реального дисплея или холодной пропускной способности памяти. Высокие логические скорости Dirty Tiles Dense обусловлены ранним прекращением сравнения.
 
+[Повторный тест Arduino-ESP32 3.3.13](docs/benchmark_arduino_core_3.3.13.md).
+
 ## Ограничения и планы развития
 
 - Экспериментальный API: проверяйте скорость в своём приложении.
@@ -143,6 +182,8 @@ RGB565 Dense, 8192 пикселя, внутренняя RAM, млн пиксел
 | StreamAccelCodec | Сжатие, распаковка, внешний LZ4 |
 | StreamAccelRegions | Dirty Tiles и объединение прямоугольников |
 | StreamAccelGraphics | Смешивание RGB565, scalar и экспериментальный packed |
+| StreamAccelFill | Переносимое packed-заполнение RGB565 |
+| StreamAccelCRC | Инкрементальный IEEE CRC32, slicing-by-4 |
 | StreamAccelMemory | Явное промежуточное копирование |
 | StreamAccelParallel | Разделение на независимые части и executor |
 | StreamAccelEsp32 | Опциональный FreeRTOS worker |
@@ -153,4 +194,6 @@ RGB565 Dense, 8192 пикселя, внутренняя RAM, млн пиксел
 - **ChatGPT (OpenAI)** — совместная AI-разработка: алгоритмы, реализация C++, оптимизации, создание тестов, анализ измерений и подготовка документации.
 
 Исходный код распространяется по лицензии Apache License 2.0. См. [LICENSE](LICENSE).
+
+
 
